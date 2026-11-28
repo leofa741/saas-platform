@@ -2,10 +2,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Montserrat } from "next/font/google";
-import { headers } from "next/headers"; // 👈 NUEVO SaaS: Para leer el subdominio
+import { headers } from "next/headers";
 
-
-// @ts-ignore Next.js procesa esta hoja global aunque TypeScript no tenga su declaración.
 import "./globals.css";
 import Navbar from "./components/navbar/Navbar";
 import Footer from "./components/footer/Footer";
@@ -15,19 +13,20 @@ import Loader from "./components/loading/Loader";
 import VersionChecker from "./components/version/VersionChecker";
 import PWAInstaller from "./components/PWAInstaller";
 import { getTenantConfig } from "./lib/getTenantConfig";
-
+import TenantGuard from "./components/tenantguard/TenantGuard";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat", weight: ["400"] });
 
-// 👇 NUEVO SaaS: Función asíncrona para generar metadatos dinámicos por subdominio
 export async function generateMetadata(): Promise<Metadata> {
   const headersList = await headers();
   const host = headersList.get("host") || "emprendefacil.com.ar";
-  const subdomain = host.split(".")[0]; // Extrae "prettywitches" de "prettywitches.emprendefacil.com.ar"
+  const subdomain = host.split(".")[0];
 
-  const config = await getTenantConfig(subdomain);
+  const rawConfig = await getTenantConfig(subdomain);
+  // ✅ Convertir a objeto plano para evitar errores de serialización en metadatos
+  const config = rawConfig ? JSON.parse(JSON.stringify(rawConfig)) : { nombre: "EmprendeFácil", description: "Tienda online" };
 
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || `https://${host}`),
@@ -35,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: config.description || "Tienda online de productos personalizados",
     manifest: '/manifest.json',
     icons: {
-      icon: '/favicon.ico', // Por ahora genérico, luego se puede hacer dinámico por API
+      icon: '/favicon.ico',
       apple: '/icons/apple-touch-icon.png',
     },
     openGraph: {
@@ -56,12 +55,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#3D2B1F', // 👈 Se puede hacer dinámico también, pero por ahora está bien así
+  themeColor: '#3D2B1F',
   width: 'device-width',
   initialScale: 1,
 };
 
-// 👇 NUEVO SaaS: El layout ahora es async para poder buscar la config del tenant
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -70,16 +68,19 @@ export default async function RootLayout({
   const headersList = await headers();
   const host = headersList.get("host") || "emprendefacil.com.ar";
   const subdomain = host.split(".")[0];
-  
-  // Obtenemos la configuración de ESTE emprendedor específico
-  const tenantConfig = await getTenantConfig(subdomain);
+
+  const rawTenantConfig = await getTenantConfig(subdomain);
+
+  // ✅ SOLUCIÓN AL ERROR: Convertir el documento de Mongoose a un objeto plano (Plain Object)
+  // Next.js no permite pasar objetos con métodos (como ObjectId de Mongoose) a Client Components.
+  // JSON.parse(JSON.stringify()) elimina esos métodos y deja solo los datos puros.
+  const tenantConfig = rawTenantConfig ? JSON.parse(JSON.stringify(rawTenantConfig)) : null;
 
   return (
     <html
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} ${montserrat.variable}`}
-      // 👇 NUEVO SaaS: Inyectamos el color principal del emprendedor como variable CSS global
-      style={{ "--color-primary": tenantConfig.colores.primary } as React.CSSProperties}
+      style={{ "--color-primary": tenantConfig?.colores?.primary || '#3D2B1F' } as React.CSSProperties}
       suppressHydrationWarning={true}
     >
       <head>
@@ -88,22 +89,19 @@ export default async function RootLayout({
       </head>
 
       <body className="bg-[#FAF7F2] text-[#3D2B1F] font-sans transition-colors duration-300">
-        {/* Nota: Cambié el bg-[#0d0d0d] dark por el tema cremoso que hablamos antes. 
-            Si prefieres el modo oscuro, avísame y lo adaptamos para que el tenant elija "light" o "dark" */}
-
         <Providers>
           <header className="pt-1">
-            {/* 👇 NUEVO SaaS: Si tu Navbar usa siteConfig, eventualmente le pasaremos tenantConfig como prop */}
-            <Navbar /> 
+            <Navbar tenantConfig={tenantConfig} />
           </header>
 
           <main>
             <VersionChecker />
-            {children}
+            <TenantGuard>
+              {children}
+            </TenantGuard>
             <PWAInstaller />
-            
-            {/* 👇 NUEVO SaaS: WhatsApp dinámico según el emprendedor */}
-            {tenantConfig.whatsapp && (
+
+            {tenantConfig?.whatsapp && (
               <a
                 href={`https://wa.me/${tenantConfig.whatsapp}?text=${encodeURIComponent(`Hola, me interesa consultar por un producto de ${tenantConfig.nombre}`)}`}
                 target="_blank"
@@ -112,10 +110,9 @@ export default async function RootLayout({
                 aria-label="Chatear por WhatsApp"
               >
                 <div className="relative group">
-                  <div 
+                  <div
                     className="w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                    // 👇 NUEVO SaaS: El botón usa el color secundario o verde WhatsApp
-                    style={{ backgroundColor: '#25D366' }} 
+                    style={{ backgroundColor: '#25D366' }}
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-7 h-7 text-white" fill="currentColor" aria-hidden="true">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.249-.597-.497-.52-.695-.52-.198 0-.422-.024-.644-.024-.224 0-.596.074-.92.446-.324.372-1.239 1.211-1.239 2.949 0 1.737 1.264 3.425 1.412 3.623.149.199 2.096 3.175 5.077 4.488.71.306 1.262.489 1.69.625.712.227 1.36.195 1.871.124.571-.075 1.758-.719 2.006-1.413.249-.694.249-1.289.174-1.413-.074-.124-.272-.199-.57-.348z" />

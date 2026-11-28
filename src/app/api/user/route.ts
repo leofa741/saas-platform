@@ -38,7 +38,7 @@ export async function PUT(request: Request) {
 
     // 👈 NUEVO: Buscamos el usuario Y verificamos que pertenezca al tenant de la sesión
     const user = await User.findOne({ _id: userId, tenantId: sessionTenantId });
-    
+
     if (!user) {
       return NextResponse.json({ message: 'Usuario no encontrado o no pertenece a esta tienda' }, { status: 404 });
     }
@@ -69,7 +69,7 @@ export async function PUT(request: Request) {
     if (address && address !== user.address) updates.address = address;
     if (city && city !== user.city) updates.city = city;
     if (zipCode && zipCode !== user.zipCode) updates.zipCode = zipCode;
-    if (email && email !== user.email) updates.email = email;
+    // if (email && email !== user.email) updates.email = email;
     if (phone && phone !== user.phone) updates.phone = phone;
     if (imgUrl && imgUrl !== user.img) updates.img = imgUrl;
 

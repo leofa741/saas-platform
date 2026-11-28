@@ -11,7 +11,8 @@ import {
     FaClipboardList,
     FaArrowRight,
     FaBoxes,
-    FaPalette
+    FaPalette,
+    FaCrown
 } from 'react-icons/fa';
 import Loader from '@/app/components/loading/Loader'; // Ajusta la ruta si es necesario
 import { siteConfig } from '../lib/config';
@@ -19,7 +20,7 @@ import { siteConfig } from '../lib/config';
 
 // Módulos disponibles (Actualizados )
 const modules = [
-       {
+    {
         id: 'presupuestos-internos',
         title: 'Presupuestos Internos',
         description: 'Crea y gestiona presupuestos internos para tus proyectos.',
@@ -35,7 +36,7 @@ const modules = [
         iconBg: 'from-rose-100 to-pink-100',
         href: '/gestion/productos',
     },
-        {
+    {
         id: 'insumos',
         title: 'Gestión de Insumos',
         description: 'Administra tus insumos y calcula márgenes de ganancia en tiempo real.',
@@ -43,7 +44,7 @@ const modules = [
         iconBg: 'from-rose-100 to-pink-100',
         href: '/gestion/insumos',
     },
-     {
+    {
         id: 'usuarios',
         title: 'Base de Usuarios',
         description: 'Gestiona los usuarios del sistema,tus vendedoras, sus permisos y accesos.',
@@ -59,7 +60,7 @@ const modules = [
         iconBg: 'from-purple-100 to-fuchsia-100',
         href: '/gestion/clientes'
     },
-      {
+    {
         id: 'pedidos',
         title: 'Gestión de Pedidos',
         description: 'Controla el estado de producción y los cobros de cada trabajo.',
@@ -67,7 +68,7 @@ const modules = [
         iconBg: 'from-rose-100 to-pink-100',
         href: '/gestion/pedidos'
     },
-       {
+    {
         id: 'diseno-personalizado',
         title: 'Diseños Personalizados',
         description: 'Gestiona las solicitudes de diseño de tus clientes y mantén un historial completo.',
@@ -147,7 +148,7 @@ export default function GestionPage() {
     // ✅ Render principal
     return (
         <div className="relative min-h-screen bg-gradient-to-br from-rose-50/50 via-[#FFFBF7] to-amber-50/30 overflow-hidden">
-            
+
             {/* ✨ Background decorativo sutil */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-rose-200/40 via-pink-200/40 to-amber-200/40 rounded-full blur-[100px]" />
@@ -155,7 +156,7 @@ export default function GestionPage() {
             </div>
 
             <div className="relative z-10 max-w-6xl mx-auto mt-50 px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
-                
+
                 {/* 🏷️ Header Premium */}
                 <header className="mb-12 text-center sm:text-left">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-rose-200 shadow-sm mb-4 backdrop-blur-sm">
@@ -166,9 +167,13 @@ export default function GestionPage() {
                         Gestión Operativa
                     </h1>
                     <p className="text-stone-500 text-lg font-light max-w-2xl">
-                        Bienvenida, <span className="text-rose-600 font-medium">{session?.user?.name || 'Administradora'}</span>. 
+                        Bienvenida, <span className="text-rose-600 font-medium">{session?.user?.name || 'Administradora'}</span>.
                         Accede a todos los módulos de tu emprendimiento en un solo lugar.
                     </p>
+                    <Link href="/gestion/suscripcion" className="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
+                        <FaCrown className="w-5 h-5 text-yellow-500" />
+                        <span>Suscripción</span>
+                    </Link>
                 </header>
 
                 {/* 📦 Grid de Módulos */}
@@ -180,7 +185,7 @@ export default function GestionPage() {
                             className="group block"
                         >
                             <div className="relative h-full bg-white/80 backdrop-blur-xl rounded-[2rem] p-6 sm:p-8 border border-rose-100 shadow-[0_8px_30px_rgb(253,164,175,0.15)] hover:bg-rose-50/50 hover:border-rose-200 hover:shadow-xl hover:shadow-rose-200/40 hover:-translate-y-1 transition-all duration-300">
-                                
+
                                 {/* Icono con fondo degradado */}
                                 <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${module.iconBg} flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-2 transition-transform duration-300 shadow-sm`}>
                                     {module.icon}

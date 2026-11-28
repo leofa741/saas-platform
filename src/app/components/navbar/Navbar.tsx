@@ -48,9 +48,19 @@ interface CategoriaConHijas {
   hijas?: CategoriaConHijas[];
 }
 
-export default function Navbar() {
+// 👈 1. Recibimos tenantConfig como prop desde el layout
+export default function Navbar({ tenantConfig }: { tenantConfig: any }) {
   const { data: session } = useSession();
   const { userRole, setUserRole, userName, userEmail } = useContext(AuthContext);
+
+  // 👈 2. Variables dinámicas con fallback a siteConfig (para la landing del SaaS)
+  const brandName = tenantConfig?.nombre || "Pretty Witches";
+  const logoSrc = tenantConfig?.logoUrl || siteConfig.logo.src;
+  const whatsappNumber = tenantConfig?.whatsapp || siteConfig.whatsapp;
+  const whatsappMessage = encodeURIComponent(`Hola, me interesa consultar por un producto de ${brandName}`);
+  
+  // 👈 3. Detectamos si estamos en la tienda de un emprendedor o en la landing del SaaS
+  const isStorePage = !!tenantConfig;
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDesktopCategoriesOpen, setIsDesktopCategoriesOpen] = useState(false);
@@ -60,9 +70,6 @@ export default function Navbar() {
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [categorias, setCategorias] = useState<CategoriaConHijas[]>([]);
-
-  const watsapp = siteConfig.whatsapp;
-  const mensaje = encodeURIComponent(siteConfig.whatsappMessage);
 
   useEffect(() => {
     return () => {
@@ -74,18 +81,12 @@ export default function Navbar() {
     setIsMounted(true);
   }, []);
 
-  // ✅ Fetch de categorías jerárquicas (Usa la API pública unificada)
   useEffect(() => {
     const fetchCategorias = async () => {
       try {
-        // 👇 Apuntamos a la API pública unificada
         const res = await fetch('/api/public/categorias'); 
         const data = await res.json();
-        
-        console.log("🔍 DATOS RECIBIDOS POR EL NAVBAR:", data);
-
         if (data.success) {
-          // 👇 Leemos la propiedad 'categorias' que contiene la jerarquía con 'hijas'
           setCategorias(data.categorias); 
         }
       } catch (error) {
@@ -142,7 +143,7 @@ export default function Navbar() {
 
   const socialLinks: SocialLink[] = [
     { icon: faInstagram, href: 'https://instagram.com', label: 'Instagram' },
-    { icon: faWhatsapp, href: `https://wa.me/${watsapp}?text=${mensaje}`, label: 'WhatsApp' },
+    { icon: faWhatsapp, href: `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`, label: 'WhatsApp' },
   ];
 
   if (!isMounted) return null;
@@ -154,15 +155,24 @@ export default function Navbar() {
 
         <div className={`max-w-7xl mx-auto px-4 lg:px-8 transition-all duration-500 ${scrolled ? 'py-3' : 'py-6'}`}>
           <div className="flex items-center justify-between">
+            
+            {/* 👈 LOGO Y NOMBRE DINÁMICO */}
             <div className="order-1 lg:order-2">
               <Link href="/" onClick={closeMenu} className="block group">
                 <div className="flex flex-col items-center lg:items-start">
                   <div className="relative">
                     <span className="absolute inset-0 bg-gradient-to-r from-purple-300/30 via-pink-300/30 to-cyan-300/30 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                    <Image src={siteConfig.logo.src} alt={siteConfig.logo.alt} width={scrolled ? 70 : 150} height={scrolled ? 40 : 80} priority className="relative transition-all duration-500 drop-shadow-md group-hover:drop-shadow-xl" />
+                    <Image 
+                      src={logoSrc} 
+                      alt={brandName} 
+                      width={scrolled ? 70 : 150} 
+                      height={scrolled ? 40 : 80} 
+                      priority 
+                      className="relative transition-all duration-500 drop-shadow-md group-hover:drop-shadow-xl" 
+                    />
                   </div>
                   <span className={`${cursiveFont.className} text-lg tracking-wide mt-1 font-normal transition-colors duration-500 ${scrolled ? 'text-purple-700 group-hover:text-pink-500' : 'text-purple-800 group-hover:text-pink-500'}`}>
-                    Pretty Witches
+                    {brandName}
                   </span>
                 </div>
               </Link>
@@ -212,6 +222,7 @@ export default function Navbar() {
               <NavLink href="/about" scrolled={scrolled}>Nosotros</NavLink>
             </div>
 
+            {/* 👈 BOTONES DE ACCIÓN DINÁMICOS */}
             <div className="order-2 lg:order-4 flex items-center space-x-3">
               {session ? (
                 <div className="hidden lg:flex items-center space-x-4">
@@ -239,16 +250,21 @@ export default function Navbar() {
                 </div>
               ) : (
                 <div className="hidden lg:flex items-center space-x-3">
-                  <Link href="/login" className={`group relative text-[11px] tracking-[0.25em] uppercase font-bold py-2 px-1 transition-all duration-300 ${scrolled ? 'text-purple-700' : 'text-purple-800'} hover:text-pink-600`}>
-                    <span className="relative z-10">Ingresar</span>
-                    <span className="absolute -bottom-1 left-0 w-0 h-px bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 transition-all duration-500 group-hover:w-full" />
-                  </Link>
-                  <Link href="/register" className="group relative text-[10px] px-5 py-2.5 rounded-xl tracking-[0.18em] uppercase font-bold overflow-hidden shadow-lg shadow-purple-300/40 hover:shadow-xl hover:shadow-pink-300/50 hover:scale-105 transition-all duration-300">
-                    <span className={`absolute inset-0 bg-gradient-to-r ${gradients.primary} transition-opacity duration-500`} />
-                    <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
-                    <span className="absolute inset-0 rounded-xl border-2 border-white/30 group-hover:border-white/50 transition-colors duration-300" />
-                    <span className="relative z-10 text-white drop-shadow-md">Registrarse</span>
-                  </Link>
+                  {isStorePage ? (
+                    // 🏪 Si es una tienda, mostramos "Ingresar"
+                    <Link href="/login" className={`group relative text-[11px] tracking-[0.25em] uppercase font-bold py-2 px-1 transition-all duration-300 ${scrolled ? 'text-purple-700' : 'text-purple-800'} hover:text-pink-600`}>
+                      <span className="relative z-10">Ingresar</span>
+                      <span className="absolute -bottom-1 left-0 w-0 h-px bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 transition-all duration-500 group-hover:w-full" />
+                    </Link>
+                  ) : (
+                    // 🌐 Si es la landing del SaaS, mostramos "Crea tu tienda"
+                    <Link href="/registro-saas" className="group relative text-[10px] px-5 py-2.5 rounded-xl tracking-[0.18em] uppercase font-bold overflow-hidden shadow-lg shadow-purple-300/40 hover:shadow-xl hover:shadow-pink-300/50 hover:scale-105 transition-all duration-300">
+                      <span className={`absolute inset-0 bg-gradient-to-r ${gradients.primary} transition-opacity duration-500`} />
+                      <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out" />
+                      <span className="absolute inset-0 rounded-xl border-2 border-white/30 group-hover:border-white/50 transition-colors duration-300" />
+                      <span className="relative z-10 text-white drop-shadow-md">Crea tu tienda</span>
+                    </Link>
+                  )}
                 </div>
               )}
 
@@ -361,7 +377,7 @@ export default function Navbar() {
                   ))}
                 </div>
                 <p className="text-center text-[10px] text-purple-500 mt-5 tracking-[0.3em] uppercase font-bold">
-                  © {new Date().getFullYear()} {siteConfig.companyName}. Todos los derechos reservados.
+                  © {new Date().getFullYear()} {brandName}. Todos los derechos reservados.
                 </p>
               </div>
             </div>

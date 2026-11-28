@@ -36,9 +36,21 @@ const nextConfig: NextConfig = {
 
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'res.cloudinary.com' },
+      {
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com', // 👈 Permite fotos de perfil de Google
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com', // 👈 Permite las fotos que subes a Cloudinary
+        pathname: '/**',
+      },
     ],
   },
 };
 
 export default withPWA(nextConfig);
+
+
+

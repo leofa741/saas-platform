@@ -1,8 +1,8 @@
 {
-  "name": "Pretty Witches",
-  "short_name": "Pretty Witches",
-  "description": "Productos personalizados para hacer tus momentos únicos",
-  "start_url": "/",
+  "name": "EmprendeFácil - Panel de Control",
+  "short_name": "EmprendeFácil",
+  "description": "Gestiona tu tienda, productos, pedidos y clientes desde cualquier lugar.",
+  "start_url": "/gestion",
   "display": "standalone",
   "background_color": "#FAF7F2",
   "theme_color": "#3D2B1F",

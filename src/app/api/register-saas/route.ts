@@ -12,6 +12,8 @@ export async function POST(req: NextRequest) {
   try {
     await connectDB();
     const body = await req.json();
+    const trialEndDate = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000); // 14 días desde hoy
+
 
     const { name, email, password, storeName, subdomain } = body;
 
@@ -43,7 +45,11 @@ export async function POST(req: NextRequest) {
       nombre: storeName.trim(),
       subdomain: subdomain.toLowerCase().trim(),
       email: email.toLowerCase().trim(),
-      plan: 'free', 
+      plan: 'trial', // 👈 Plan inicial
+      status: 'active', // 👈 Estado inicial
+      trialEndsAt: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 👈 Fecha de finalización de la prueba (14 días)
+      nextBillingDate: trialEndDate, // 👈 ¡CORRECCIÓN! El primer cobro se intenta cuando termina la prueba
+      mpSubscriptionId: '', // 👈 ID de la suscripción en MercadoPago
       activo: true,
       config: {
         colores: { primary: '#3D2B1F', secondary: '#C9A961' },
@@ -56,17 +62,17 @@ export async function POST(req: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await UserModel.create({
       name: name.trim(),
-      lastName: '', 
+      lastName: '',
       email: email.toLowerCase().trim(),
       password: hashedPassword,
-      role: 'admin', 
+      role: 'admin',
       tenantId: newTenant._id, // 👈 VINCULACIÓN CRÍTICA
     });
 
     // 7. ENVIAR EMAIL DE BIENVENIDA AL EMPRENDEDOR (Usando la plantilla nueva)
     try {
       const emailData = getSaaSWelcomeEmailTemplate(newUser.name, newUser.email, newTenant.nombre);
-      
+
       await emailTransporter.sendMail({
         from: `"${newTenant.nombre}" <${process.env.MAILER_EMAIL}>`,
         to: newUser.email,
@@ -79,8 +85,8 @@ export async function POST(req: NextRequest) {
       console.error('⚠️ Error enviando email de bienvenida SaaS:', emailError);
     }
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       message: '¡Tienda creada exitosamente! Revisa tu correo para iniciar sesión.',
       subdomain: newTenant.subdomain
     }, { status: 201 });

@@ -155,4 +155,5 @@ export async function GET(req: NextRequest) {
     console.error('❌ Error listando diseños:', error);
     return NextResponse.json({ message: 'Error interno' }, { status: 500 });
   }
+  
 }

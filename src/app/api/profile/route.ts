@@ -14,17 +14,16 @@ export async function GET() {
       return NextResponse.json({ message: 'No autorizado' }, { status: 401 });
     }
 
-    // 👈 NUEVO SAAS: Extraemos el tenantId de la sesión para validación cruzada
     const userId = session.user.id;
     const tenantId = (session.user as any).tenantId;
 
-    // 👈 NUEVO SAAS: Buscamos por ID Y por tenantId (Defensa en profundidad)
-    // Esto garantiza que incluso si el ID de sesión fuera manipulado de alguna forma extraña, 
-    // la consulta fallará si el tenant no coincide.
+    // 👈 CAMBIO CLAVE: Usamos .populate() para traer también el campo 'nombre' del Tenant
     const user = await User.findOne({ 
       _id: userId, 
       tenantId: tenantId 
-    }).select('-password -resetPasswordToken -resetPasswordExpires');
+    })
+    .select('-password -resetPasswordToken -resetPasswordExpires')
+    .populate('tenantId', 'nombre'); // 👈 Esto trae { _id: '...', nombre: 'Maktub Decoración' }
 
     if (!user) {
       return NextResponse.json({ message: 'Usuario no encontrado o no pertenece a esta tienda' }, { status: 404 });
@@ -43,8 +42,10 @@ export async function GET() {
         zipCode: user.zipCode,
         img: user.img,
         role: user.role,
-        tenantId: user.tenantId
-      } 
+        tenantId: user.tenantId._id.toString()
+      },
+      // 👈 NUEVO: Enviamos el nombre de la tienda al frontend
+      tenantName: user.tenantId ? (user.tenantId as any).nombre : 'tu tienda'
     }, { status: 200 });
 
   } catch (error) {

@@ -45,13 +45,18 @@ const DisenoPersonalizadoSchema = new Schema({
   emailCliente: { type: String, required: true },
   telefonoCliente: { type: String },
   titulo: { type: String, required: true, trim: true },
-  tipoProducto: { 
-    type: String, 
+  tipoProducto: {
+    type: String,
     required: true,
     enum: [
-      'collar_piedras', 'pulsera_macrame', 'aros_colgantes', 'decoracion_pared',
-      'set_regalo', 'taza', 'remera', 'llavero_3d', 'figura_3d', 
-      'sublimacion', 'candy', 'decoracion', 'otro'
+      'textil',              // Remeras, gorras, bolsos, uniformes
+      'hogar_decoracion',    // Tazas, cuadros, adornos, almohadones
+      'accesorios',          // Llaveros, joyería, bijouterie, pulseras
+      'papeleria_regalos',   // Agendas, cajas, souvenirs, candy bars
+      'tecnologia',          // Fundas de celular, mousepads, gadgets
+      'impresion_3d',        // Figuras, prototipos, piezas técnicas
+      'sublimacion',         // Categoría clásica transversal
+      'otro'                 // Comodín universal para cualquier cosa
     ]
   },
   descripcion: { type: String, required: true },

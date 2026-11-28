@@ -5,7 +5,11 @@ export interface ITenant extends Document {
   nombre: string;
   subdomain: string;
   email: string;
-  plan: 'free' | 'basic' | 'premium';
+  plan: 'trial' | 'basic' | 'premium'; // 👈 Agregamos 'trial'
+  status: 'active' | 'past_due' | 'paused' | 'canceled'; // 👈 Estado de la suscripción
+  trialEndsAt?: Date; // 👈 Fecha en que termina la prueba
+  nextBillingDate?: Date; // 👈 Fecha del próximo cobro
+  mpSubscriptionId?: string; // 👈 ID de la suscripción en MercadoPago
   activo: boolean;
   config: {
     colores: {
@@ -24,7 +28,11 @@ const tenantSchema = new Schema<ITenant>({
   nombre: { type: String, required: true },
   subdomain: { type: String, required: true, unique: true, lowercase: true, trim: true },
   email: { type: String, required: true, unique: true },
-  plan: { type: String, enum: ['free', 'basic', 'premium'], default: 'free' },
+  plan: { type: String, enum: ['trial', 'basic', 'premium'], default: 'trial' },
+  status: { type: String, enum: ['active', 'past_due', 'paused', 'canceled'], default: 'active' },
+  trialEndsAt: { type: Date },
+  nextBillingDate: { type: Date },
+  mpSubscriptionId: { type: String, default: '' },
   activo: { type: Boolean, default: true },
   config: {
     colores: {

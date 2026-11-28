@@ -3,6 +3,7 @@
    import { useEffect, useState } from 'react';
 
    export default function PWAInstaller() {
+    
      const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
      useEffect(() => {

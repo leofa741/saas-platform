@@ -1,0 +1,9 @@
+curl -X POST http://localhost:3000/api/register-saas \
+-H "Content-Type: application/json" \
+-d '{
+  "name": "Ana García",
+  "email": "coaatlas@gmail.com",
+  "password": "ana123456",
+  "storeName": "Maktub Decoración",
+  "subdomain": "maktub"
+}'

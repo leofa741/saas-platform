@@ -16,6 +16,7 @@ interface Diseno {
   mensajes: any[];
 }
 
+
 const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; icon: any }> = {
   pendiente: { label: 'Pendiente', color: 'text-amber-700', bg: 'bg-amber-50', border: 'border-amber-200', icon: FaClock },
   en_revision: { label: 'En revisión', color: 'text-blue-700', bg: 'bg-blue-50', border: 'border-blue-200', icon: FaSpinner },
@@ -27,17 +28,17 @@ const ESTADOS_CONFIG: Record<string, { label: string; color: string; bg: string;
   rechazado: { label: 'No se pudo realizar', color: 'text-red-700', bg: 'bg-red-50', border: 'border-red-200', icon: FaTimesCircle }
 };
 
+// Reemplaza tu TIPOS_LABEL actual por este:
 const TIPOS_LABEL: Record<string, string> = {
-  taza: '☕ Taza',
-  remera: '👕 Remera',
-  llavero_3d: '🔑 Llavero 3D',
-  figura_3d: '🗿 Figura 3D',
+  textil: '👕 Textil e Indumentaria',
+  hogar_decoracion: '🏠 Hogar y Decoración',
+  accesorios: '💍 Accesorios y Bijouterie',
+  papeleria_regalos: '🎁 Papelería y Souvenirs',
+  tecnologia: '💻 Tecnología y Gadgets',
+  impresion_3d: '🖨️ Impresión 3D',
   sublimacion: '🎨 Sublimación',
-  candy: '🍬 Candy',
-  decoracion: '🎉 Decoración',
-  otro: '✨ Otro'
+  otro: '✨ Otro / A convenir'
 };
-
 export default function MisDisenosPage() {
   const router = useRouter();
   const { data: session, status } = useSession();
@@ -61,14 +62,18 @@ export default function MisDisenosPage() {
     }
   }, [status, router]);
 
-    const fetchDisenos = async () => {
+  const fetchDisenos = async () => {
     try {
       console.log("🔑 Token enviado:", session?.user?.token); // <-- AGREGA ESTO
-      
+
       const res = await fetch('/api/gestion/diseno-personalizado', {
-        headers: { 'Authorization': `Bearer ${session?.user?.token}` }
+        method: 'GET',
+        cache: 'no-store', // 👈 CRÍTICO: Evita que Next.js cachee datos de un usuario y se los muestre a otro
+        headers: {
+          'Authorization': `Bearer ${session?.user?.token}`
+        }
       });
-      
+
       console.log("📡 Respuesta de la API:", res.status); // <-- AGREGA ESTO
 
       if (res.status === 401) {
@@ -76,11 +81,11 @@ export default function MisDisenosPage() {
         router.push('/login');
         return;
       }
-      
+
       if (res.status === 403) {
         console.error("🚫 ACCESO DENEGADO: Tu rol no tiene permiso en el Backend.");
         // Aquí podrías mostrar un mensaje en pantalla en lugar de redirigir
-        return; 
+        return;
       }
 
       const data = await res.json();
@@ -113,10 +118,10 @@ export default function MisDisenosPage() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-rose-50/50 via-[#FFFBF7] to-amber-50/30 p-4 sm:p-8 pb-24 overflow-x-hidden">
-      <div className="max-w-6xl mx-auto mt-50 sm:mt-52 space-y-6">
-        
+      <div className="max-w-6xl mx-auto   space-y-6">
+
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col mt-60 sm:mt-62 sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <Link href="/profile" className="inline-flex items-center gap-1.5 text-rose-600 hover:text-rose-700 transition-colors mb-2 text-sm font-medium">
               ← Volver a mi perfil
@@ -156,7 +161,7 @@ export default function MisDisenosPage() {
             {disenos.map(diseno => {
               const estadoConfig = ESTADOS_CONFIG[diseno.estado] || ESTADOS_CONFIG.pendiente;
               const Icon = estadoConfig.icon;
-              
+
               return (
                 <Link
                   key={diseno._id}
@@ -181,11 +186,12 @@ export default function MisDisenosPage() {
                   {/* Info */}
                   <div className="p-4">
                     <p className="text-[10px] uppercase tracking-wider text-stone-400 font-bold mb-1">
-                      {TIPOS_LABEL[diseno.tipoProducto] || diseno.tipoProducto}
+                      {/* ✅ FALLBACK SEGURO: Si no está en el diccionario, lo formatea bonito */}
+                      {TIPOS_LABEL[diseno.tipoProducto] || diseno.tipoProducto.replace('_', ' ').toUpperCase()}
                     </p>
                     <h3 className="font-bold text-stone-800 text-base mb-2 line-clamp-2 group-hover:text-rose-600 transition-colors">
                       {diseno.titulo}
-                    </h3>
+                    </h3>s
                     <div className="flex items-center justify-between text-xs text-stone-500">
                       <span>{new Date(diseno.createdAt).toLocaleDateString('es-AR')}</span>
                       <span className="inline-flex items-center gap-1 text-rose-500 font-medium group-hover:gap-2 transition-all">

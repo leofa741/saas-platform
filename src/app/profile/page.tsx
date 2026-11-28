@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { siteConfig } from '@/app/lib/config';
 
 interface UserData {
   name: string;
@@ -19,12 +18,19 @@ interface UserData {
   img?: string;
 }
 
+interface ProfileResponse {
+  success: boolean;
+  user: UserData;
+  tenantName: string;
+}
+
 export default function ProfilePage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [tenantName, setTenantName] = useState<string>('tu tienda');
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -32,8 +38,11 @@ export default function ProfilePage() {
     } else if (status === 'authenticated') {
       fetch('/api/profile')
         .then((res) => res.json())
-        .then((data: { user: UserData }) => {
-          setUserData(data.user);
+        .then((data: ProfileResponse) => {
+          if (data.success) {
+            setUserData(data.user);
+            setTenantName(data.tenantName);
+          }
           setLoading(false);
         })
         .catch((error) => {
@@ -56,7 +65,7 @@ export default function ProfilePage() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-rose-50/50 via-[#FFFBF7] to-amber-50/30 overflow-hidden selection:bg-rose-200 selection:text-rose-900">
-      
+
       {/* ✨ Background ambiental con orbes sedosos */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-rose-200/40 rounded-full blur-[100px] animate-pulse" />
@@ -64,33 +73,31 @@ export default function ProfilePage() {
       </div>
 
       <div className="relative z-10 max-w-2xl mx-auto mt-40 px-4 py-12 sm:py-20">
-        
+
         {/* Header elegante */}
         <div className="text-center mb-10">
           <h1 className="text-4xl sm:text-5xl font-serif font-medium text-stone-800 mb-3">
             Mi Perfil
           </h1>
           <p className="text-stone-500 font-light">
-            Gestiona tu información y preferencias en <span className="font-medium text-rose-600"> {siteConfig.companyName}</span>.
+            Gestiona tu información y preferencias en <span className="font-medium text-rose-600">{tenantName}</span>.
           </p>
         </div>
 
         {/* Card principal con glassmorphism cremoso */}
         <div className="relative bg-white/80 backdrop-blur-2xl rounded-[2rem] p-8 sm:p-10 border border-rose-100 shadow-[0_25px_50px_-12px_rgba(253,164,175,0.25)]">
-          
+
           <div className="flex flex-col items-center space-y-8">
-            
+
             {/* Avatar con anillo degradado suave */}
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200 rounded-full opacity-70 blur-md group-hover:opacity-100 transition-opacity duration-500" />
               {userData?.img ? (
                 <div className="relative w-28 h-28 rounded-full overflow-hidden border-4 border-white shadow-lg">
-                  <Image
+                  <img
                     src={userData.img}
                     alt="Foto de perfil"
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    priority
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
               ) : (
@@ -136,7 +143,7 @@ export default function ProfilePage() {
                 <span className="relative z-10">Editar Perfil</span>
               </Link>
 
-                     <Link
+              <Link
                 href="/profile/diseno-personalizado"
                 className="flex-1 group relative inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 text-white font-bold text-sm tracking-wide shadow-lg shadow-rose-200/50 hover:shadow-xl hover:shadow-rose-300/60 hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 overflow-hidden"
               >
@@ -147,7 +154,6 @@ export default function ProfilePage() {
                 <span className="relative z-10">Diseño Personalizado</span>
               </Link>
 
-              
               <button
                 onClick={() => setShowLogoutModal(true)}
                 className="flex-1 group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white border-2 border-rose-200 text-rose-600 font-bold text-sm tracking-wide hover:bg-rose-50 hover:border-rose-300 hover:text-rose-700 transition-all duration-300"
@@ -167,11 +173,11 @@ export default function ProfilePage() {
           MODAL DE CONFIRMACIÓN DE SALIDA (Premium)
           ═══════════════════════════════════════════════════════ */}
       {showLogoutModal && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/40 backdrop-blur-sm animate-fadeIn"
           onClick={() => setShowLogoutModal(false)}
         >
-          <div 
+          <div
             className="relative w-full max-w-sm bg-white/95 backdrop-blur-2xl rounded-[2rem] p-8 border border-rose-100 shadow-2xl shadow-rose-200/50 animate-scaleIn"
             onClick={(e) => e.stopPropagation()}
           >
@@ -183,7 +189,8 @@ export default function ProfilePage() {
               </div>
               <h3 className="text-xl font-serif font-medium text-stone-800 mb-2">¿Cerrar sesión?</h3>
               <p className="text-stone-500 text-sm mb-8 leading-relaxed">
-                Estás a punto de salir de su cuenta en {siteConfig.companyName}. ¿Estás segura?
+                {/* 👈 CAMBIO: Ahora usa el nombre dinámico de la tienda */}
+                Estás a punto de salir de tu cuenta en <strong>{tenantName}</strong>. ¿Estás seguro?
               </p>
               <div className="flex gap-3">
                 <button

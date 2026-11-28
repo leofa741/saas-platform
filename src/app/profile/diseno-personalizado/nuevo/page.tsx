@@ -6,17 +6,8 @@ import { useSession } from 'next-auth/react';
 import { toast } from 'react-toastify';
 import { 
   FaArrowLeft, FaUpload, FaTimes, FaPalette, FaImage, 
-  FaCalendarAlt, FaDollarSign, FaGem, FaLeaf, FaRing, FaGift 
+  FaCalendarAlt, FaDollarSign, FaLightbulb, FaTags, FaInfoCircle 
 } from 'react-icons/fa';
-
-const TIPOS_PRODUCTO = [
-  { value: 'collar_piedras', label: 'Collar con Piedras', icon: '💎' },
-  { value: 'pulsera_macrame', label: 'Pulsera de Macramé', icon: '🧶' },
-  { value: 'aros_colgantes', label: 'Aros o Colgantes', icon: '✨' },
-  { value: 'decoracion_pared', label: 'Decoración de Pared', icon: '🌿' },
-  { value: 'set_regalo', label: 'Set de Regalo', icon: '🎁' },
-  { value: 'otro', label: 'Otra Idea Creativa', icon: '💡' }
-];
 
 export default function NuevoDisenoPage() {
   const router = useRouter();
@@ -28,10 +19,10 @@ export default function NuevoDisenoPage() {
 
   const [form, setForm] = useState({
     titulo: '',
-    tipoProducto: '',
+    tipoProducto: '', // Ahora es texto libre para adaptarse a cualquier negocio
     descripcion: '',
-    colores: '',
-    textoDeseado: '',
+    especificaciones: '', // Reemplaza a "colores" para ser más universal
+    personalizacion: '',  // Reemplaza a "texto deseado"
     cantidad: 1,
     fechaLimite: '',
     presupuestoEstimado: ''
@@ -97,7 +88,7 @@ export default function NuevoDisenoPage() {
         if (res.ok) urlsImagenes.push(data.url);
       }
 
-      // 2. Crear la solicitud
+      // 2. Crear la solicitud (El backend ya es universal y guarda estos campos)
       const res = await fetch('/api/gestion/diseno-personalizado', {
         method: 'POST',
         headers: {
@@ -105,8 +96,13 @@ export default function NuevoDisenoPage() {
           'Authorization': `Bearer ${session.user.token}`
         },
         body: JSON.stringify({
-          ...form,
+          titulo: form.titulo,
+          tipoProducto: form.tipoProducto,
+          descripcion: form.descripcion,
+          colores: form.especificaciones, // Mapeamos al campo existente en el backend
+          textoDeseado: form.personalizacion, // Mapeamos al campo existente en el backend
           cantidad: Number(form.cantidad),
+          fechaLimite: form.fechaLimite || null,
           presupuestoEstimado: form.presupuestoEstimado ? Number(form.presupuestoEstimado) : null,
           imagenesReferencia: urlsImagenes
         })
@@ -114,7 +110,7 @@ export default function NuevoDisenoPage() {
 
       const data = await res.json();
       if (res.ok) {
-        toast.success('💜 ¡Tu idea está en nuestras manos! Te contactaremos pronto.', {
+        toast.success('💜 ¡Tu solicitud fue enviada con éxito! Te contactaremos pronto.', {
           style: { background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }
         });
         router.push('/profile/diseno-personalizado');
@@ -136,7 +132,7 @@ export default function NuevoDisenoPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-stone-50 via-violet-50/30 to-purple-50/20">
         <div className="flex flex-col items-center gap-4">
-          <FaGem className="animate-pulse w-10 h-10 text-violet-500" />
+          <FaLightbulb className="animate-pulse w-10 h-10 text-violet-500" />
           <span className="text-stone-500 font-medium">Preparando tu espacio de creación...</span>
         </div>
       </div>
@@ -145,28 +141,28 @@ export default function NuevoDisenoPage() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-stone-50 via-violet-50/30 to-purple-50/20 p-4 sm:p-8 pb-24 overflow-x-hidden">
-      <div className="max-w-3xl mx-auto mt-50 sm:mt-52 space-y-6">
+      <div className="max-w-3xl mx-auto mt-50 sm:mt-54 space-y-6">
         
-        {/* Header */}
+        {/* Header Universal */}
         <div>
           <button onClick={() => router.back()} className="inline-flex items-center gap-1.5 text-violet-600 hover:text-violet-800 transition-colors mb-2 font-medium">
-            <FaArrowLeft className="w-4 h-4" /> Volver a mis diseños
+            <FaArrowLeft className="w-4 h-4" /> Volver a mis solicitudes
           </button>
           <h1 className="text-3xl sm:text-4xl font-serif font-medium text-stone-800 flex items-center gap-3">
-            <FaGem className="text-violet-500" /> Crea tu Pieza Única
+            <FaLightbulb className="text-violet-500" /> Solicita tu Pedido a Medida
           </h1>
           <p className="text-stone-500 font-light text-sm sm:text-base mt-2 max-w-xl">
-            Cuéntanos los detalles de tu idea. Ya sea un collar de amatista o un macramé para tu hogar, lo haremos realidad con dedicación.
+            Cuéntanos los detalles de lo que necesitas. Adaptamos nuestro trabajo a tus ideas, requisitos y presupuesto.
           </p>
         </div>
 
-        {/* Formulario */}
+        {/* Formulario Universal */}
         <form onSubmit={handleSubmit} className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-6 sm:p-8 border border-violet-100 shadow-xl shadow-violet-100/50 space-y-6">
           
           {/* Título */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1">
-              Nombre de tu idea *
+              Nombre de tu proyecto o idea *
             </label>
             <input
               type="text"
@@ -174,38 +170,29 @@ export default function NuevoDisenoPage() {
               onChange={e => setForm({ ...form, titulo: e.target.value })}
               required
               className="w-full px-4 py-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-400 transition-all"
-              placeholder="Ej: Collar de amatista con inicial grabada"
+              placeholder="Ej: Torta de 2 pisos, Mueble de madera, Diseño de logo..."
             />
           </div>
 
-          {/* Tipo de producto */}
+          {/* Tipo de Producto/Servicio (Ahora es texto libre para máxima flexibilidad) */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-3 ml-1">
-              ¿Qué tipo de pieza necesitas? *
+            <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1 flex items-center gap-1">
+              <FaTags className="w-3 h-3" /> Tipo de producto o servicio *
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {TIPOS_PRODUCTO.map(tipo => (
-                <button
-                  key={tipo.value}
-                  type="button"
-                  onClick={() => setForm({ ...form, tipoProducto: tipo.value })}
-                  className={`p-4 rounded-2xl border-2 transition-all text-sm font-medium flex flex-col items-center text-center gap-2 ${
-                    form.tipoProducto === tipo.value
-                      ? 'bg-gradient-to-br from-violet-600 to-purple-700 text-white border-transparent shadow-lg shadow-violet-200'
-                      : 'bg-white border-violet-100 text-stone-600 hover:border-violet-300 hover:bg-violet-50/50'
-                  }`}
-                >
-                  <span className="text-2xl">{tipo.icon}</span>
-                  {tipo.label}
-                </button>
-              ))}
-            </div>
+            <input
+              type="text"
+              value={form.tipoProducto}
+              onChange={e => setForm({ ...form, tipoProducto: e.target.value })}
+              required
+              className="w-full px-4 py-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-400 transition-all"
+              placeholder="Ej: Repostería, Carpintería, Joyería, Diseño gráfico, etc."
+            />
           </div>
 
           {/* Descripción */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1">
-              Describe tu idea con detalle *
+              Describe tu idea o necesidad con detalle *
             </label>
             <textarea
               value={form.descripcion}
@@ -213,34 +200,34 @@ export default function NuevoDisenoPage() {
               required
               rows={5}
               className="w-full px-4 py-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-200 focus:border-violet-400 transition-all resize-none"
-              placeholder="Cuéntanos: tipo de piedra, largo deseado, estilo del nudo, para qué ocasión es, etc."
+              placeholder="Cuéntanos todo lo que podamos necesitar saber para hacer realidad tu idea..."
             />
           </div>
 
-          {/* Colores y Texto */}
+          {/* Especificaciones y Personalización */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1 flex items-center gap-1">
-                <FaPalette className="w-3 h-3" /> Colores o materiales
+                <FaPalette className="w-3 h-3" /> Especificaciones
               </label>
               <input
                 type="text"
-                value={form.colores}
-                onChange={e => setForm({ ...form, colores: e.target.value })}
+                value={form.especificaciones}
+                onChange={e => setForm({ ...form, especificaciones: e.target.value })}
                 className="w-full px-4 py-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-200 transition-all"
-                placeholder="Ej: Hilo crudo, amatista y dorado"
+                placeholder="Ej: Colores, materiales, tamaño, estilo..."
               />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1 flex items-center gap-1">
-                <FaRing className="w-3 h-3" /> Texto o grabado (opcional)
+                <FaInfoCircle className="w-3 h-3" /> Personalización
               </label>
               <input
                 type="text"
-                value={form.textoDeseado}
-                onChange={e => setForm({ ...form, textoDeseado: e.target.value })}
+                value={form.personalizacion}
+                onChange={e => setForm({ ...form, personalizacion: e.target.value })}
                 className="w-full px-4 py-3.5 rounded-2xl bg-violet-50/50 border border-violet-200 text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-violet-200 transition-all"
-                placeholder='Ej: Iniciales "M.A."'
+                placeholder="Ej: Nombres, fechas, textos o grabados..."
               />
             </div>
           </div>
@@ -261,7 +248,7 @@ export default function NuevoDisenoPage() {
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-violet-700 mb-2 ml-1 flex items-center gap-1">
-                <FaCalendarAlt className="w-3 h-3" /> Fecha límite (opcional)
+                <FaCalendarAlt className="w-3 h-3" /> Fecha límite de entrega
               </label>
               <input
                 type="date"
@@ -285,7 +272,7 @@ export default function NuevoDisenoPage() {
               placeholder="Ej: 25000"
             />
             <p className="text-[11px] text-stone-400 mt-1.5 ml-1 flex items-center gap-1">
-              <FaLeaf className="w-3 h-3" /> Ayúdanos a entender tu rango. Te cotizaremos algo acorde a los materiales artesanales.
+              <FaInfoCircle className="w-3 h-3" /> Ayúdanos a entender tu rango para ofrecerte la mejor opción acorde a tus necesidades.
             </p>
           </div>
 
@@ -314,7 +301,7 @@ export default function NuevoDisenoPage() {
               >
                 <FaUpload className="w-5 h-5" />
                 <span className="text-sm font-medium">
-                  {imagenes.length >= 5 ? 'Máximo de imágenes alcanzado' : 'Subir fotos de inspiración o bocetos'}
+                  {imagenes.length >= 5 ? 'Máximo de imágenes alcanzado' : 'Subir fotos de inspiración, bocetos o ejemplos'}
                 </span>
               </label>
             </div>
@@ -349,12 +336,12 @@ export default function NuevoDisenoPage() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
-                Enviando tu idea al taller...
+                Enviando tu solicitud...
               </>
             ) : (
               <>
-                <FaGem className="w-4 h-4 group-hover:rotate-12 transition-transform" /> 
-                Enviar mi idea personalizada
+                <FaLightbulb className="w-4 h-4 group-hover:rotate-12 transition-transform" /> 
+                Enviar mi solicitud a medida
               </>
             )}
           </button>

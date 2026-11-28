@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { siteConfig } from '@/app/lib/config';
-import { FaHeart, FaGem, FaLeaf, FaQuoteLeft, FaArrowRight, FaCheck, FaCrown } from 'react-icons/fa';
+import { FaHeart, FaAward, FaLeaf, FaQuoteLeft, FaArrowRight, FaCheck, FaCrown } from 'react-icons/fa';
 
 export default function AboutPage() {
   const [isVisible, setIsVisible] = useState(false);
@@ -14,70 +14,74 @@ export default function AboutPage() {
     return () => clearTimeout(timer);
   }, []);
 
+  // 👈 TIMELINE UNIVERSAL (Adaptable a cualquier negocio)
   const timeline = [
     { 
       year: '2019', 
-      title: 'El Primer Nudo', 
-      desc: 'Comenzamos en un pequeño rincón, creando nuestras primeras piezas de macramé, buscando conectar la naturaleza con el diseño de alta gama.' 
+      title: 'El Primer Paso', 
+      desc: 'Comenzamos con una visión clara: ofrecer soluciones personalizadas que marquen la diferencia y conecten con las necesidades reales de cada cliente.' 
     },
     { 
       year: '2021', 
-      title: 'La Energía de la Amatista', 
-      desc: 'Incorporamos piedras naturales seleccionadas una a una, dando origen a nuestra línea de bijouterie de autor con propósito y significado.' 
+      title: 'Estándares de Calidad', 
+      desc: 'Perfeccionamos nuestros procesos, incorporando los mejores materiales y técnicas para garantizar un resultado final que supere las expectativas.' 
     },
     { 
       year: '2023', 
-      title: 'Crecimiento Artesanal', 
-      desc: 'Expandimos nuestro atelier y nuestra comunidad de clientas que valoran lo exclusivo, lo hecho a mano y lo cargado de buena energía.' 
+      title: 'Crecimiento y Comunidad', 
+      desc: 'Expandimos nuestra base de clientes que valoran lo exclusivo, lo hecho con dedicación y la atención al detalle en cada proyecto.' 
     },
     { 
       year: '2024', 
       title: 'Tu Espacio de Creación', 
-      desc: 'Hoy consolidamos una marca que combina diseño, energía y personalización, lista para crear la pieza que resuene con tu esencia.' 
+      desc: 'Hoy consolidamos una marca que combina diseño, funcionalidad y personalización, lista para materializar tu idea y hacerla realidad.' 
     },
   ];
 
+  // 👈 VALORES UNIVERSALES
   const values = [
     { 
       icon: <FaLeaf className="w-6 h-6" />, 
-      title: 'Materiales con Propósito', 
-      desc: 'Usamos hilos naturales y piedras como la amatista, elegidas no solo por su belleza, sino por la energía y armonía que transmiten.' 
+      title: 'Calidad y Dedicación', 
+      desc: 'Seleccionamos cuidadosamente cada material y recurso, garantizando un resultado final duradero, estético y lleno de intención.' 
     },
     { 
-      icon: <FaGem className="w-6 h-6" />, 
-      title: 'Hecho a Mano con Alma', 
-      desc: 'Cada nudo, cada engarce y cada detalle lleva nuestra dedicación. Ninguna pieza es idéntica a otra, porque así es la belleza de lo artesanal.' 
+      icon: <FaAward className="w-6 h-6" />, 
+      title: 'Atención al Detalle', 
+      desc: 'Cada proyecto recibe nuestra dedicación absoluta. Ningún trabajo es idéntico a otro, porque nos adaptamos a tus necesidades específicas.' 
     },
     { 
       icon: <FaHeart className="w-6 h-6" />, 
-      title: 'Conexión con tu Historia', 
-      desc: 'No solo creamos accesorios. Diseñamos piezas que cuentan tu historia, se adaptan a tu estilo y te acompañan en tus momentos especiales.' 
+      title: 'Compromiso con tu Visión', 
+      desc: 'No solo entregamos un producto o servicio. Diseñamos experiencias que se adaptan a tu estilo y te acompañan en tus momentos especiales.' 
     },
   ];
 
+  // 👈 ESTADÍSTICAS GENÉRICAS PERO IMPACTANTES
   const stats = [
-    { value: '1000+', label: 'Piezas Únicas Creadas' },
-    { value: '100%', label: 'Hecho a Mano' },
-    { value: '5+', label: 'Años de Pasión' },
+    { value: '1000+', label: 'Proyectos Realizados' },
+    { value: '100%', label: 'Dedicación Artesanal' },
+    { value: '5+', label: 'Años de Experiencia' },
   ];
 
+  // 👈 TESTIMONIOS UNIVERSALES
   const testimonials = [
     { 
       name: 'Sofía L.', 
-      role: 'Clienta desde 2022', 
-      text: 'El collar de amatista tiene una energía hermosa. Se nota el amor en cada detalle y la atención fue súper cálida y personalizada. Una verdadera joya.' 
+      role: 'Cliente desde 2022', 
+      text: 'El resultado final superó todas mis expectativas. Se nota la dedicación en cada detalle y la atención fue súper cálida y personalizada. Un servicio de primer nivel.' 
     },
     { 
       name: 'Martina G.', 
-      role: 'Clienta desde 2023', 
-      text: 'Encargué un macramé personalizado para mi living y quedó exactamente como lo soñé. La calidad de los materiales y la terminación son de primer nivel.' 
+      role: 'Cliente desde 2023', 
+      text: 'Encargué un proyecto a medida y quedó exactamente como lo soñé. La calidad de los materiales y la terminación son impecables. Totalmente recomendado.' 
     },
   ];
 
   return (
     <div className="relative min-h-screen bg-[#FAF7F2] text-[#3D2B1F] selection:bg-[#D4B5D4] selection:text-[#3D2B1F] overflow-x-hidden">
       
-      {/* ✨ Textura cremosa sutil de fondo (igual que en Home) */}
+      {/* ✨ Textura cremosa sutil de fondo */}
       <div className="fixed inset-0 pointer-events-none opacity-[0.015]" 
            style={{backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`}} />
 
@@ -91,7 +95,7 @@ export default function AboutPage() {
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-42 pb-20">
         
         {/* ═══════════════════════════════════════════════════════
-            HERO SECTION - ESENCIA
+            HERO SECTION - ESENCIA UNIVERSAL
             ═══════════════════════════════════════════════════════ */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center mt-10 mb-24 sm:mb-32">
           
@@ -107,7 +111,7 @@ export default function AboutPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#3D2B1F]/40 via-transparent to-transparent" />
             </div>
-            {/* Decoración sutil de esquina dorada/alila */}
+            {/* Decoración sutil de esquina */}
             <div className="absolute -bottom-4 -right-4 w-24 h-24 border-r-2 border-b-2 border-[#C9A961]/40 rounded-br-3xl hidden sm:block" />
             <div className="absolute -top-4 -left-4 w-24 h-24 border-l-2 border-t-2 border-[#D4B5D4]/60 rounded-tl-3xl hidden sm:block" />
           </div>
@@ -119,21 +123,21 @@ export default function AboutPage() {
                 — Nuestra Esencia —
               </span>
               <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-light tracking-tight text-[#3D2B1F] leading-[1.1]">
-                Más que accesorios, <br />
-                <span className="italic text-[#8B6F47]">piezas con alma.</span>
+                Más que un servicio, <br />
+                <span className="italic text-[#8B6F47]">una experiencia a medida.</span>
               </h1>
             </div>
 
             <p className="text-lg text-[#6B5B4F] leading-relaxed max-w-lg font-extralight tracking-wide">
-              En <span className="text-[#3D2B1F] font-medium">{siteConfig.companyName}</span> creemos que lo que llevas puesto debe resonar con quien sos. 
-              Por eso, creamos cada pieza de bijouterie y macramé no solo por su estética, sino por la intención y la energía que le ponemos al hacerla realidad.
+              En <span className="text-[#3D2B1F] font-medium">{siteConfig.companyName}</span> creemos que cada proyecto debe resonar con quien sos. 
+              Por eso, creamos cada propuesta no solo por su estética, sino por la intención, la calidad y la dedicación que le ponemos al hacerla realidad.
             </p>
 
             <ul className="space-y-4 pt-2">
               {[
-                'Diseños 100% personalizados y adaptados a tu energía',
-                'Piedras naturales e hilos de primera calidad',
-                'Atención cercana, cálida y con dedicación artesanal',
+                'Soluciones 100% personalizadas y adaptadas a tus necesidades',
+                'Materiales de primera calidad y procesos cuidados al detalle',
+                'Atención cercana, cálida y con dedicación profesional',
               ].map((item, index) => (
                 <li key={index} className="flex items-start gap-4 text-[#3D2B1F]">
                   <span className="flex-shrink-0 w-6 h-6 mt-0.5 rounded-full bg-[#F5EFE6] border border-[#E8DFD0] flex items-center justify-center">
@@ -149,7 +153,7 @@ export default function AboutPage() {
                 href="/catalogo"
                 className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#3D2B1F] text-[#FAF7F2] font-medium text-sm tracking-wide transition-all duration-500 shadow-[0_10px_25px_rgba(61,43,31,0.15)] hover:bg-[#2A1D14] hover:shadow-[0_15px_35px_rgba(61,43,31,0.25)] hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>Ver Colección</span>
+                <span>Ver Propuestas</span>
                 <span className="group-hover:translate-x-1 transition-transform duration-500"><FaArrowRight className="w-3.5 h-3.5" /></span>
               </Link>
               <Link
@@ -179,7 +183,7 @@ export default function AboutPage() {
         </section>
 
         {/* ═══════════════════════════════════════════════════════
-            HISTORIA (TIMELINE) - MINIMALISTA Y ARTESANAL
+            HISTORIA (TIMELINE) - MINIMALISTA Y PROFESIONAL
             ═══════════════════════════════════════════════════════ */}
         <section className="mb-24 sm:mb-32">
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -248,7 +252,7 @@ export default function AboutPage() {
         <section className="mb-24 sm:mb-32">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-[10px] font-semibold text-[#8B6F47] uppercase tracking-[0.35em] mb-4 block">— Comunidad —</span>
-            <h2 className="text-3xl sm:text-4xl font-serif font-light text-[#3D2B1F] tracking-tight">Lo que dicen nuestras clientas</h2>
+            <h2 className="text-3xl sm:text-4xl font-serif font-light text-[#3D2B1F] tracking-tight">Lo que dicen nuestros clientes</h2>
             <div className="w-16 h-px bg-[#C9A961] mx-auto mt-6" />
           </div>
 
@@ -281,11 +285,11 @@ export default function AboutPage() {
             <div>
               <span className="text-[10px] font-semibold text-[#8B6F47] uppercase tracking-[0.35em] mb-4 block">— Comencemos —</span>
               <h2 className="text-3xl sm:text-4xl font-serif font-light text-[#3D2B1F] tracking-tight">
-                ¿Lista para crear algo <span className="italic text-[#8B6F47]">único</span>?
+                ¿Listo para crear algo <span className="italic text-[#8B6F47]">único</span>?
               </h2>
             </div>
             <p className="text-[#6B5B4F] font-extralight text-lg tracking-wide">
-              Escribinos por WhatsApp o visitá nuestro taller. Estamos para asesorarte y hacer realidad la pieza que estás buscando.
+              Escribinos por WhatsApp o visitá nuestro espacio. Estamos para asesorarte y hacer realidad el proyecto que estás buscando.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <a
@@ -301,7 +305,7 @@ export default function AboutPage() {
                 href="/catalogo"
                 className="group inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-[#3D2B1F]/20 bg-transparent text-[#3D2B1F] font-medium text-sm tracking-wide transition-all duration-500 hover:bg-[#3D2B1F]/5 hover:border-[#3D2B1F]/40 active:scale-[0.98]"
               >
-                <span>Ver Colección</span>
+                <span>Ver Propuestas</span>
                 <span className="group-hover:translate-x-1 transition-transform duration-500"><FaArrowRight className="w-3.5 h-3.5" /></span>
               </Link>
             </div>

@@ -19,7 +19,7 @@ interface UserData {
 export default function EditProfilePage() {
   const router = useRouter();
   const { data: session, status } = useSession();
-  
+
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState<UserData>({
@@ -46,10 +46,10 @@ export default function EditProfilePage() {
         try {
           const res = await fetch('/api/profile');
           if (!res.ok) throw new Error('Error al obtener el perfil');
-          
+
           const data = await res.json();
           const user = data.user;
-          
+
           setFormData({
             name: user.name || '',
             lastName: user.lastName || '',
@@ -62,8 +62,8 @@ export default function EditProfilePage() {
           });
         } catch (error) {
           console.error('Error al obtener el perfil:', error);
-          toast.error('Error al cargar los datos del perfil', { 
-            style: { background: '#FFF1F2', color: '#BE185D', border: '1px solid #FECDD3' } 
+          toast.error('Error al cargar los datos del perfil', {
+            style: { background: '#FFF1F2', color: '#BE185D', border: '1px solid #FECDD3' }
           });
         } finally {
           setLoading(false);
@@ -127,16 +127,17 @@ export default function EditProfilePage() {
         throw new Error(errorData.message || 'Error al actualizar el perfil');
       }
 
-      toast.success('¡Perfil actualizado con éxito! 🎨', { 
-        style: { background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' } 
+
+      toast.success('¡Perfil actualizado con éxito! 🎨', {
+        style: { background: '#ECFDF5', color: '#047857', border: '1px solid #A7F3D0' }
       });
-      
+
       setTimeout(() => router.push('/profile'), 1500);
     } catch (err: unknown) {
       setSubmitting(false);
       const errorMessage = err instanceof Error ? err.message : typeof err === 'string' ? err : 'Ocurrió un error inesperado.';
-      toast.error(errorMessage, { 
-        style: { background: '#FFF1F2', color: '#BE185D', border: '1px solid #FECDD3' } 
+      toast.error(errorMessage, {
+        style: { background: '#FFF1F2', color: '#BE185D', border: '1px solid #FECDD3' }
       });
     }
   };
@@ -147,7 +148,7 @@ export default function EditProfilePage() {
 
   return (
     <div className="relative min-h-screen bg-gradient-to-br from-rose-50/50 via-[#FFFBF7] to-amber-50/30 overflow-hidden selection:bg-rose-200 selection:text-rose-900 pb-20">
-      
+
       {/* ✨ Background ambiental con orbes sedosos */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-pink-200/40 rounded-full blur-[100px] animate-pulse" />
@@ -156,11 +157,11 @@ export default function EditProfilePage() {
 
       {/* ✅ CORREGIDO: mt-8 sm:mt-16 en lugar de mt-40 para evitar espacio vacío gigante */}
       <div className="relative z-10 max-w-3xl mx-auto mt-50 sm:mt-56 px-4 py-8 sm:py-12">
-        
+
         {/* Header elegante */}
         <div className="text-center mb-8 sm:mb-10">
-          <button 
-            onClick={() => router.push('/profile')} 
+          <button
+            onClick={() => router.push('/profile')}
             className="inline-flex items-center gap-1.5 text-rose-600 hover:text-rose-700 transition-colors mb-4 text-sm font-medium mx-auto"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -179,19 +180,19 @@ export default function EditProfilePage() {
         {/* Card principal con glassmorphism cremoso */}
         <div className="relative bg-white/80 backdrop-blur-2xl rounded-[2rem] p-6 sm:p-10 border border-rose-100 shadow-[0_25px_50px_-12px_rgba(253,164,175,0.25)]">
           <form onSubmit={handleSubmit} className="space-y-8">
-            
+
             {/* Sección de Imagen de Perfil */}
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 p-6 rounded-2xl bg-rose-50/50 border border-rose-100">
               <div className="relative group">
                 <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-white shadow-md bg-rose-100">
-                  <img 
-                    src={formData.img || `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name + '+' + formData.lastName)}&background=FCE7F3&color=BE185D`} 
-                    alt="Vista previa" 
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                  <img
+                    src={formData.img || `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name + '+' + formData.lastName)}&background=FCE7F3&color=BE185D`}
+                    alt="Vista previa"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
-                <label 
-                  htmlFor="img" 
+                <label
+                  htmlFor="img"
                   className="absolute bottom-0 right-0 w-8 h-8 bg-gradient-to-r from-rose-400 to-pink-500 rounded-full flex items-center justify-center text-white cursor-pointer shadow-lg hover:scale-110 transition-transform"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -201,12 +202,12 @@ export default function EditProfilePage() {
                 </label>
                 <input type="file" id="img" name="img" accept="image/*" onChange={handleImageChange} className="hidden" />
               </div>
-              
+
               <div className="flex-1 text-center sm:text-left">
                 <h3 className="text-sm font-bold text-stone-800 mb-1">Foto de Perfil</h3>
                 <p className="text-xs text-stone-500 mb-4">JPG, PNG o WEBP. Recomendado: imagen cuadrada.</p>
-                <label 
-                  htmlFor="img" 
+                <label
+                  htmlFor="img"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50 hover:border-rose-300 cursor-pointer transition-all shadow-sm"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -228,8 +229,23 @@ export default function EditProfilePage() {
                 <input type="text" id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required className={inputClasses} placeholder="Tu apellido" />
               </div>
               <div>
-                <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2 ml-1">Correo Electrónico</label>
-                <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required className={inputClasses} placeholder="tu@email.com" />
+                <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2 ml-1">
+                  Correo Electrónico
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  readOnly // 👈 ESTO EVITA QUE LO MODIFIQUEN
+                  className={`${inputClasses} bg-stone-100 cursor-not-allowed text-stone-500`} // 👈 ESTILO DE DESHABILITADO
+                  placeholder="tu@email.com"
+                />
+                <p className="text-[10px] text-stone-400 mt-1 ml-1">
+                  Para cambiar tu correo, contacta a soporte.
+                </p>
               </div>
               <div>
                 <label htmlFor="phone" className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-2 ml-1">Teléfono</label>
@@ -254,11 +270,10 @@ export default function EditProfilePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className={`flex-1 group relative inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-bold text-sm tracking-wide transition-all duration-500 overflow-hidden ${
-                  submitting 
-                    ? 'bg-stone-200 cursor-not-allowed text-stone-400' 
+                className={`flex-1 group relative inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl font-bold text-sm tracking-wide transition-all duration-500 overflow-hidden ${submitting
+                    ? 'bg-stone-200 cursor-not-allowed text-stone-400'
                     : 'bg-gradient-to-r from-rose-400 to-pink-500 text-white shadow-lg shadow-rose-200/50 hover:shadow-xl hover:shadow-rose-300/60 hover:scale-[1.01] active:scale-[0.99]'
-                }`}
+                  }`}
               >
                 {!submitting && (
                   <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
@@ -280,7 +295,7 @@ export default function EditProfilePage() {
                   </>
                 )}
               </button>
-              
+
               <button
                 type="button"
                 onClick={() => router.push('/profile')}
@@ -304,8 +319,8 @@ export default function EditProfilePage() {
         draggable
         pauseOnHover
         theme="colored"
-        toastStyle={{ 
-          borderRadius: '1rem', 
+        toastStyle={{
+          borderRadius: '1rem',
           fontFamily: 'system-ui, sans-serif',
           fontWeight: 500
         }}
